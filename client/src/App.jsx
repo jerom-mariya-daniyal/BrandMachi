@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ArrowUpRight, Mail, Phone, MapPin } from 'lucide-react';
@@ -6,6 +6,7 @@ import './App.css';
 import CustomCursor from './components/CustomCursor';
 import MagneticButton from './components/MagneticButton';
 import ProjectDetail from './pages/ProjectDetail';
+import projectsData from './data/projects';
 
 /* ────────────────────────────────────────────
    DATA
@@ -172,25 +173,24 @@ function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', details: '' });
   const [focused, setFocused] = useState('');
-  const [projects, setProjects] = useState([]);
-
-  useEffect(() => {
-    fetch('http://localhost:5001/api/projects')
-      .then(res => res.json())
-      .then(data => setProjects(data))
-      .catch(err => console.error('Failed to fetch projects:', err));
-  }, []);
+  const projects = projectsData;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // In production, replace with your backend endpoint or Formspree/EmailJS
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
     try {
-      const res = await fetch('http://localhost:5001/api/messages', {
+      const res = await fetch(`${API_URL}/api/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: formData.name, email: formData.email, message: formData.details })
       });
       if (res.ok) setFormData({ name: '', email: '', details: '' });
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      // Graceful fallback: open mailto link
+      window.location.href = `mailto:hello@brandmachii.com?subject=New Project from ${formData.name}&body=${encodeURIComponent(formData.details)}`;
+      setFormData({ name: '', email: '', details: '' });
+    }
   };
 
   const handleChange = (e) => {

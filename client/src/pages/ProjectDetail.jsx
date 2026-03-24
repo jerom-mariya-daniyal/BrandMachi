@@ -1,31 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import CustomCursor from '../components/CustomCursor';
+import projectsData from '../data/projects';
 
 function ProjectDetail() {
   const { id } = useParams();
-  const [project, setProject] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const project = projectsData.find(p => p._id === id);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetch(`http://localhost:5001/api/projects/${id}`)
-      .then(res => res.json())
-      .then(data => { setProject(data); setLoading(false); })
-      .catch(err => { console.error(err); setLoading(false); });
   }, [id]);
 
-  if (loading) {
-    return (
-      <div className="project-loading">
-        <div className="project-loading-spinner" />
-      </div>
-    );
-  }
-
-  if (!project || project.error) {
+  if (!project) {
     return (
       <div className="project-not-found">
         <h2>Project not found</h2>
